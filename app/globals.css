@@ -1,0 +1,269 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =====================================================================
+   SISTEMA DE TEMAS
+   Cada variavel guarda canais RGB ("212 175 55") para permitir utilitarios
+   com alpha do Tailwind (ex.: bg-primary/20). Para acrescentar um 5.º tema,
+   basta copiar um bloco [data-theme="..."] e adicionar a entrada em lib/themes.ts.
+   ===================================================================== */
+
+:root,
+[data-theme="classic"] {
+  --color-bg: 10 42 30;
+  --color-surface: 14 53 38;
+  --color-surface-2: 18 63 46;
+  --color-felt: 11 110 79;
+  --color-felt-edge: 9 74 53;
+  --color-rail: 59 36 18;
+  --color-primary: 212 175 55;
+  --color-primary-soft: 230 201 100;
+  --color-accent: 31 169 122;
+  --color-text: 248 245 236;
+  --color-text-muted: 176 190 175;
+  --color-border: 42 77 60;
+  --color-win: 54 211 153;
+  --color-lose: 229 72 77;
+  --color-warning: 245 165 36;
+  --color-info: 56 189 248;
+}
+
+[data-theme="vegas"] {
+  --color-bg: 10 10 10;
+  --color-surface: 20 20 20;
+  --color-surface-2: 30 30 30;
+  --color-felt: 94 20 23;
+  --color-felt-edge: 60 12 14;
+  --color-rail: 26 20 16;
+  --color-primary: 224 184 76;
+  --color-primary-soft: 240 210 122;
+  --color-accent: 192 57 43;
+  --color-text: 245 233 201;
+  --color-text-muted: 184 169 138;
+  --color-border: 64 50 30;
+  --color-win: 56 193 114;
+  --color-lose: 229 72 77;
+  --color-warning: 245 165 36;
+  --color-info: 224 184 76;
+}
+
+[data-theme="modern"] {
+  --color-bg: 13 15 20;
+  --color-surface: 17 21 28;
+  --color-surface-2: 22 27 36;
+  --color-felt: 16 33 42;
+  --color-felt-edge: 10 22 28;
+  --color-rail: 10 13 18;
+  --color-primary: 34 211 238;
+  --color-primary-soft: 103 232 249;
+  --color-accent: 168 85 247;
+  --color-text: 229 231 235;
+  --color-text-muted: 138 147 163;
+  --color-border: 34 42 54;
+  --color-win: 45 212 191;
+  --color-lose: 251 113 133;
+  --color-warning: 251 191 36;
+  --color-info: 56 189 248;
+}
+
+[data-theme="monte-carlo"] {
+  --color-bg: 20 35 58;
+  --color-surface: 26 44 70;
+  --color-surface-2: 33 54 87;
+  --color-felt: 28 74 87;
+  --color-felt-edge: 18 52 62;
+  --color-rail: 94 43 43;
+  --color-primary: 201 162 75;
+  --color-primary-soft: 224 190 114;
+  --color-accent: 142 59 59;
+  --color-text: 236 230 218;
+  --color-text-muted: 169 176 190;
+  --color-border: 44 63 92;
+  --color-win: 59 178 115;
+  --color-lose: 217 83 79;
+  --color-warning: 224 169 59;
+  --color-info: 91 192 222;
+}
+
+:root {
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* =====================================================================
+   BASE
+   ===================================================================== */
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: rgb(var(--color-bg));
+    color: rgb(var(--color-text));
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  /* Acessibilidade: foco visivel e claro em qualquer elemento interativo. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-primary));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: rgb(var(--color-primary) / 0.35);
+  }
+
+  /* Scrollbar discreta e tematica. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--color-primary) / 0.4) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: rgb(var(--color-primary) / 0.35);
+    border-radius: 999px;
+  }
+}
+
+/* =====================================================================
+   COMPONENTES / UTILITARIOS
+   ===================================================================== */
+
+@layer components {
+  /* Fundo com gradiente subtil e vinheta de "salao". */
+  .casino-bg {
+    background:
+      radial-gradient(
+        1200px 600px at 50% -10%,
+        rgb(var(--color-primary) / 0.12),
+        transparent 60%
+      ),
+      radial-gradient(
+        900px 500px at 100% 100%,
+        rgb(var(--color-accent) / 0.1),
+        transparent 55%
+      ),
+      rgb(var(--color-bg));
+  }
+
+  /* Feltro da mesa. */
+  .felt {
+    background:
+      radial-gradient(
+        circle at 50% 35%,
+        rgb(var(--color-felt) / 1),
+        rgb(var(--color-felt-edge) / 1) 78%
+      );
+    box-shadow:
+      inset 0 0 120px rgb(0 0 0 / 0.45),
+      inset 0 0 0 10px rgb(var(--color-rail) / 0.9),
+      inset 0 0 0 13px rgb(var(--color-primary) / 0.35);
+  }
+
+  .text-gradient-gold {
+    background: linear-gradient(
+      100deg,
+      rgb(var(--color-primary-soft)),
+      rgb(var(--color-primary)) 45%,
+      rgb(var(--color-primary-soft))
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Título dourado com brilho a passar (lobby). */
+  .text-gold-shimmer {
+    background: linear-gradient(
+      100deg,
+      rgb(var(--color-primary)) 0%,
+      rgb(var(--color-primary-soft)) 30%,
+      #ffffff 50%,
+      rgb(var(--color-primary-soft)) 70%,
+      rgb(var(--color-primary)) 100%
+    );
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 4s linear infinite;
+  }
+
+  @keyframes floaty {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  .animate-floaty {
+    animation: floaty 6s ease-in-out infinite;
+  }
+
+  /* Thumb do slider de aposta/volume. */
+  .casino-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: rgb(var(--color-primary));
+    border: 2px solid rgb(var(--color-bg));
+    box-shadow: 0 0 8px rgb(var(--color-primary) / 0.6);
+    cursor: pointer;
+  }
+  .casino-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: rgb(var(--color-primary));
+    border: 2px solid rgb(var(--color-bg));
+    cursor: pointer;
+  }
+
+  /* Perspetiva 3D para virar cartas. */
+  .card-3d {
+    transform-style: preserve-3d;
+    perspective: 800px;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+}
+
+/* Respeita "reduzir movimento" (definicoes ou preferencia do sistema). */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

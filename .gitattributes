@@ -1,0 +1,11 @@
+# Normaliza quebras de linha (evita ruído CRLF/LF entre sistemas).
+* text=auto eol=lf
+
+# Binários (não normalizar).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
