@@ -5,6 +5,7 @@ import { PlayingCard, CardSlot } from "@/components/ui/PlayingCard";
 import { ChipStack } from "@/components/ui/Chip";
 import { formatChips, cn } from "@/lib/cn";
 import { useElementSize } from "@/lib/useElementSize";
+import { useIsMobile } from "@/lib/useMediaQuery";
 import { describeCurrentHand } from "@/lib/poker/evaluator";
 import { Seat } from "./Seat";
 
@@ -12,6 +13,8 @@ interface PokerTableProps {
   state: PokerState;
   reveal: boolean;
   winnerIds: Set<string>;
+  /** Mostra o ecrã inicial "Jogar" enquanto a mesa está em espera (idle). */
+  onStart?: () => void;
 }
 
 const STREET_LABEL: Record<string, string> = {
@@ -22,11 +25,13 @@ const STREET_LABEL: Record<string, string> = {
   showdown: "Showdown",
 };
 
-export function PokerTable({ state, reveal, winnerIds }: PokerTableProps) {
+export function PokerTable({ state, reveal, winnerIds, onStart }: PokerTableProps) {
   const n = state.players.length;
   const [ref, size] = useElementSize<HTMLDivElement>();
-  // Ecrãs pequenos: mesa em retrato (mais alta) + lugares/cartas mais pequenos.
-  const compact = size.w > 0 && size.w < 600;
+  const human = state.players.find((p) => p.isHuman);
+  const showStart = state.phase === "idle" && !!onStart;
+  // Ecrãs pequenos (telemóvel): mesa em retrato + lugares/cartas mais pequenos.
+  const compact = useIsMobile();
 
   // Posicao do croupier (topo-centro) — origem das cartas distribuidas.
   const dealer = { x: size.w * 0.5, y: size.h * (compact ? 0.07 : 0.1) };
@@ -165,6 +170,33 @@ export function PokerTable({ state, reveal, winnerIds }: PokerTableProps) {
           </div>
         );
       })}
+
+      {/* Ecrã inicial — só começa a jogar (e a apostar) quando clicares. */}
+      {showStart && (
+        <div className="absolute inset-0 z-30 grid place-items-center rounded-[48%] bg-black/60 px-6 text-center backdrop-blur-sm">
+          <div className="animate-pop-in flex max-w-xs flex-col items-center gap-3">
+            <span className="text-4xl text-primary" aria-hidden>
+              ♠
+            </span>
+            <h2 className="font-display text-2xl text-gradient-gold">Mesa de Poker</h2>
+            <p className="text-xs text-text-muted">
+              Texas Hold&apos;em · No Limit · Blinds {state.smallBlind}/{state.bigBlind}
+              <br />
+              {human ? `As suas fichas: ${formatChips(human.stack)}` : ""}
+            </p>
+            <button
+              onClick={onStart}
+              className="group relative mt-1 h-12 overflow-hidden rounded-xl bg-gradient-to-b from-primary-soft to-primary px-10 text-lg font-extrabold tracking-wide text-black shadow-glow transition-transform hover:scale-[1.03] active:scale-100"
+            >
+              <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+              ▶ JOGAR
+            </button>
+            <p className="text-[11px] text-text-muted">
+              Só entra na mão (e nas blinds) depois de clicar.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

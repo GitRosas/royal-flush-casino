@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { BlackjackActionType, BlackjackState } from "@/types/blackjack";
 import {
   applyPlayerAction,
@@ -32,6 +33,8 @@ export default function BlackjackPage() {
   const rebuy = useCasinoStore((s) => s.rebuy);
   const recordBlackjack = useCasinoStore((s) => s.recordBlackjack);
   const reduceMotion = useCasinoStore((s) => s.settings.reduceMotion);
+  const activeGame = useCasinoStore((s) => s.activeGame);
+  const setActiveGame = useCasinoStore((s) => s.setActiveGame);
 
   const [state, setState] = useState<BlackjackState>(() => createBlackjackState(BLACKJACK_DECKS));
   const [bet, setBet] = useState<number>(0); // mesa vazia; o utilizador toca para apostar
@@ -56,6 +59,14 @@ export default function BlackjackPage() {
     }
   }, []);
   useEffect(() => () => clearTicks(), [clearTicks]);
+
+  // Cadeado partilhado: enquanto houver uma ronda a decorrer (fase != "betting"),
+  // o Blackjack ocupa a carteira e o Poker fica bloqueado — só um jogo de cada
+  // vez. Não toca no cadeado se o Poker for o dono (página já bloqueada).
+  useEffect(() => {
+    if (useCasinoStore.getState().activeGame === "poker") return;
+    setActiveGame(state.phase === "betting" ? null : "blackjack");
+  }, [state.phase, setActiveGame]);
 
   // Estatísticas (uma vez por ronda) — invisíveis, podem ser imediatas.
   useEffect(() => {
@@ -129,7 +140,9 @@ export default function BlackjackPage() {
   }, [state.phase, state.dealer.length, state.roundNet, reduceMotion, addChips]);
 
   const newRound = useCallback(() => {
-    setBet(0); // mesa vazia na nova ronda (a ficha mínima continua selecionada)
+    // Mantém na mesa exatamente o valor apostado na ronda anterior (limitado às
+    // fichas disponíveis, para nunca ficar uma aposta maior do que existe).
+    setBet((b) => Math.min(b, useCasinoStore.getState().chips));
     setState((s) => ({
       ...s,
       phase: "betting",
@@ -156,6 +169,12 @@ export default function BlackjackPage() {
     setBet((b) => (b + selectedChip <= chips ? b + selectedChip : b));
     sound.play("chip");
   }, [selectedChip, chips]);
+
+  // Botão ×2: duplica o que está na mesa (limitado às fichas disponíveis).
+  const doubleBet = useCallback(() => {
+    setBet((b) => Math.min(b * 2, chips));
+    sound.play("chip");
+  }, [chips]);
 
   const deal = useCallback(() => {
     const prev = stateRef.current;
@@ -205,6 +224,32 @@ export default function BlackjackPage() {
     return <div className="py-20 text-center text-text-muted">A preparar a mesa…</div>;
   }
 
+  // Segurança: a carteira é a MESMA nos dois jogos. Enquanto estiveres numa sala
+  // de Poker, o Blackjack fica bloqueado — assim nunca é possível apostar as
+  // mesmas fichas em dois sítios ao mesmo tempo.
+  if (activeGame === "poker") {
+    return (
+      <div className="grid place-items-center py-16 sm:py-24">
+        <div className="animate-pop-in flex max-w-sm flex-col items-center gap-4 rounded-3xl border border-primary/30 bg-surface/70 p-8 text-center shadow-card">
+          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-primary/15 text-3xl text-primary ring-1 ring-primary/30">
+            🔒
+          </span>
+          <h1 className="font-display text-2xl text-gradient-gold">Estás numa sala de Poker</h1>
+          <p className="text-sm text-text-muted">
+            As fichas são as mesmas nos dois jogos. Para jogar Blackjack, sai primeiro
+            da sala de Poker — assim nunca apostas mais do que tens.
+          </p>
+          <Link
+            href="/poker"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-primary-soft to-primary px-6 font-bold text-black shadow-glow transition-transform hover:scale-[1.03]"
+          >
+            ♠ Voltar ao Poker
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const legal = state.phase === "player" ? getLegalActions(state) : null;
   const active = state.hands[state.activeHandIndex];
   const canDouble = !!legal?.canDouble && !!active && chips >= active.bet;
@@ -249,6 +294,7 @@ export default function BlackjackPage() {
               sound.play("click");
             }}
             onClear={() => setBet(0)}
+            onDouble={doubleBet}
             onDeal={deal}
             legal={legal}
             canDouble={canDouble}

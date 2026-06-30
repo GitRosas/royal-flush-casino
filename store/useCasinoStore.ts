@@ -20,6 +20,15 @@ interface CasinoState {
   _hasHydrated: boolean;
   setHydrated: () => void;
 
+  /**
+   * Cadeado de segurança: qual o jogo a ocupar a carteira neste momento.
+   * Garante que só se joga UM jogo de cada vez — a carteira é a mesma nos dois,
+   * por isso nunca se pode gastar mais do que existe (sem duplo gasto). Transitório
+   * (não é persistido): reinicia em `null` num recarregamento da página.
+   */
+  activeGame: "poker" | "blackjack" | null;
+  setActiveGame: (game: "poker" | "blackjack" | null) => void;
+
   // Fichas
   addChips: (delta: number) => void;
   setChips: (value: number) => void;
@@ -52,6 +61,9 @@ export const useCasinoStore = create<CasinoState>()(
       stats: DEFAULT_STATS,
       _hasHydrated: false,
       setHydrated: () => set({ _hasHydrated: true }),
+
+      activeGame: null,
+      setActiveGame: (game) => set({ activeGame: game }),
 
       addChips: (delta) =>
         set((s) => {

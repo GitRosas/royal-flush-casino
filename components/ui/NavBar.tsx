@@ -22,6 +22,7 @@ export function NavBar() {
   const chips = useCasinoStore((s) => s.chips);
   const soundOn = useCasinoStore((s) => s.settings.soundOn);
   const musicOn = useCasinoStore((s) => s.settings.musicOn);
+  const soundActive = soundOn || musicOn; // som "ligado" se música OU efeitos estiverem ativos
   const hideBalance = useCasinoStore((s) => s.settings.hideBalance);
   const theme = useCasinoStore((s) => s.settings.theme);
   const updateSettings = useCasinoStore((s) => s.updateSettings);
@@ -51,8 +52,12 @@ export function NavBar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-bg/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-3 sm:px-6">
-        <Link href="/" className="mr-2 flex items-center gap-2" aria-label="Royal Flush — Lobby">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-1 px-2 sm:gap-2 sm:px-6">
+        <Link
+          href="/"
+          className="mr-0.5 flex items-center gap-2 sm:mr-2"
+          aria-label="Royal Flush — Lobby"
+        >
           <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/40">
             ♠
           </span>
@@ -61,7 +66,7 @@ export function NavBar() {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-1" aria-label="Navegação principal">
+        <nav className="flex items-center gap-0.5 sm:gap-1" aria-label="Navegação principal">
           {LINKS.map((l) => {
             const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
             return (
@@ -70,7 +75,7 @@ export function NavBar() {
                 href={l.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm transition-colors sm:px-3",
+                  "flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm transition-colors sm:px-3",
                   active
                     ? "bg-primary/15 text-primary"
                     : "text-text-muted hover:bg-white/5 hover:text-text",
@@ -84,34 +89,22 @@ export function NavBar() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          {/* Botão único: liga/desliga TODO o som do site (música + efeitos). */}
           <button
             onClick={() => {
-              updateSettings({ soundOn: !soundOn });
-              sound.play("click");
+              const next = !soundActive;
+              if (next) sound.unlock();
+              updateSettings({ soundOn: next, musicOn: next });
+              if (next) sound.play("chip");
             }}
-            aria-label={soundOn ? "Desligar efeitos sonoros" : "Ligar efeitos sonoros"}
-            title={soundOn ? "Efeitos sonoros ligados" : "Efeitos sonoros desligados"}
+            aria-label={soundActive ? "Desligar o som" : "Ligar o som"}
+            title={soundActive ? "Som ligado (clique para silenciar tudo)" : "Som desligado (clique para ativar tudo)"}
             className={cn(
-              "grid h-9 w-9 place-items-center rounded-lg transition-colors hover:bg-white/5 hover:text-text",
-              soundOn ? "text-text" : "text-text-muted",
+              "grid h-9 w-9 place-items-center rounded-lg transition-colors hover:bg-white/5",
+              soundActive ? "text-primary" : "text-text-muted hover:text-text",
             )}
           >
-            <SpeakerIcon on={soundOn} />
-          </button>
-
-          <button
-            onClick={() => {
-              sound.unlock();
-              updateSettings({ musicOn: !musicOn });
-            }}
-            aria-label={musicOn ? "Desligar música" : "Ligar música"}
-            title={musicOn ? "Música ligada" : "Música desligada"}
-            className={cn(
-              "hidden h-9 w-9 place-items-center rounded-lg transition-colors hover:bg-white/5 sm:grid",
-              musicOn ? "text-primary" : "text-text-muted hover:text-text",
-            )}
-          >
-            <MusicIcon on={musicOn} />
+            <SpeakerIcon on={soundActive} />
           </button>
 
           <button
@@ -182,17 +175,6 @@ function SpeakerIcon({ on }: { on: boolean }) {
           <line x1="16" y1="9" x2="22" y2="15" />
         </>
       )}
-    </svg>
-  );
-}
-
-function MusicIcon({ on }: { on: boolean }) {
-  return (
-    <svg {...iconProps}>
-      <path d="M9 18V5l11-2v13" />
-      <circle cx="6" cy="18" r="3" />
-      <circle cx="17" cy="16" r="3" />
-      {!on && <line x1="3" y1="3" x2="21" y2="21" />}
     </svg>
   );
 }

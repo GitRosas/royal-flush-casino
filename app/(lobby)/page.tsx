@@ -15,13 +15,16 @@ export default function LobbyPage() {
   const rebuy = useCasinoStore((s) => s.rebuy);
   const hideBalance = useCasinoStore((s) => s.settings.hideBalance);
   const updateSettings = useCasinoStore((s) => s.updateSettings);
+  const activeGame = useCasinoStore((s) => s.activeGame);
 
-  const low = hydrated && chips < LOW_CHIPS_THRESHOLD;
+  // Só permite recarregar no lobby quando NENHUM jogo é dono da carteira — senão
+  // dava para repor fichas com uma mão a decorrer (fichas vivas no pote/ronda).
+  const low = hydrated && chips < LOW_CHIPS_THRESHOLD && activeGame === null;
 
   return (
     <div className="flex flex-col gap-8 pt-4 sm:gap-10">
       {/* ============================ HERO ============================ */}
-      <section className="relative overflow-hidden rounded-[2rem] border border-primary/25 px-6 py-14 text-center sm:py-20">
+      <section className="relative overflow-hidden rounded-3xl border border-primary/25 px-5 py-12 text-center sm:rounded-[2rem] sm:px-6 sm:py-20">
         {/* fundos / brilhos */}
         <div className="pointer-events-none absolute inset-0 bg-surface/40" />
         <div className="pointer-events-none absolute inset-0 [background:radial-gradient(700px_340px_at_50%_-5%,rgb(var(--color-primary)/0.22),transparent_70%),radial-gradient(600px_300px_at_0%_100%,rgb(var(--color-accent)/0.16),transparent_60%)]" />
@@ -33,10 +36,10 @@ export default function LobbyPage() {
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
             Mesa aberta · fichas de brincadeira
           </p>
-          <h1 className="text-gold-shimmer font-display text-6xl font-bold leading-none drop-shadow sm:text-8xl">
+          <h1 className="text-gold-shimmer font-display text-5xl font-bold leading-none drop-shadow sm:text-7xl lg:text-8xl">
             Royal&nbsp;Flush
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base text-text-muted sm:text-lg">
+          <p className="mx-auto mt-4 max-w-xl text-sm text-text-muted sm:mt-5 sm:text-lg">
             O seu casino privado. Enfrente adversários de{" "}
             <span className="text-text">Inteligência Artificial</span> no Poker e no Blackjack,
             com a emoção de um casino a sério — <span className="text-text">sem nunca</span>{" "}
@@ -189,7 +192,7 @@ function GameCard({
   return (
     <Link
       href={href}
-      className="group relative overflow-hidden rounded-3xl border border-border bg-surface/50 p-7 transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-glow"
+      className="group relative overflow-hidden rounded-3xl border border-border bg-surface/50 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-glow sm:p-7"
     >
       {/* naipe gigante de fundo */}
       <span className="pointer-events-none absolute -bottom-10 -right-4 select-none font-display text-[12rem] leading-none text-text opacity-[0.05] transition-all duration-300 group-hover:opacity-[0.09]">

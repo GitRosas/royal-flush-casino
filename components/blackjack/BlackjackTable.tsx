@@ -8,6 +8,7 @@ import type {
 import { Chip } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
 import { useElementSize } from "@/lib/useElementSize";
+import { useIsMobile } from "@/lib/useMediaQuery";
 import { formatChips, cn } from "@/lib/cn";
 import { BLACKJACK_CHIP_VALUES } from "@/lib/constants";
 import { HandView } from "./Hand";
@@ -24,6 +25,7 @@ interface BlackjackTableProps {
   onAddChip: () => void;
   onSelectChip: (v: number) => void;
   onClear: () => void;
+  onDouble: () => void;
   onDeal: () => void;
   // jogo
   legal: BlackjackLegalActions | null;
@@ -42,6 +44,7 @@ export function BlackjackTable(props: BlackjackTableProps) {
   const bettingPhase = state.phase === "betting";
   const showHands = !bettingPhase && state.dealer.length > 0;
   const [ref, size] = useElementSize<HTMLDivElement>();
+  const cardSize = useIsMobile() ? "md" : "lg"; // cartas menores no telemóvel
 
   const shoe = { x: size.w * 0.86, y: size.h * 0.13 };
   const dealerFrom = { x: shoe.x - size.w * 0.5, y: shoe.y - size.h * 0.24, r: 8 };
@@ -94,7 +97,7 @@ export function BlackjackTable(props: BlackjackTableProps) {
             Banca
           </span>
           {showHands ? (
-            <HandView cards={dealerCards} hideHole={state.dealerHoleHidden} size="lg" dealFrom={dealerFrom} />
+            <HandView cards={dealerCards} hideHole={state.dealerHoleHidden} size={cardSize} dealFrom={dealerFrom} />
           ) : (
             <div className="h-24" />
           )}
@@ -132,7 +135,7 @@ export function BlackjackTable(props: BlackjackTableProps) {
                   active={state.phase === "player" && i === state.activeHandIndex}
                   outcome={showResult ? h.outcome : "pending"}
                   bet={h.bet}
-                  size="lg"
+                  size={cardSize}
                   dealFrom={playerFrom}
                 />
               ))}
@@ -214,8 +217,9 @@ function Controls(props: BlackjackTableProps) {
 }
 
 function BettingControls(props: BlackjackTableProps) {
-  const { bet, chips, selectedChip, onSelectChip, onClear, onDeal } = props;
+  const { bet, chips, selectedChip, onSelectChip, onClear, onDouble, onDeal } = props;
   const canDeal = bet > 0 && bet <= chips;
+  const canDouble = bet > 0 && bet < chips; // só faz sentido se houver margem
 
   return (
     <div className="flex flex-col gap-2 rounded-2xl bg-black/25 p-3 backdrop-blur">
@@ -259,6 +263,15 @@ function BettingControls(props: BlackjackTableProps) {
         >
           <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
           ▶ JOGAR
+        </button>
+        <button
+          onClick={onDouble}
+          disabled={!canDouble}
+          aria-label="Duplicar a aposta"
+          title="Duplicar a aposta na mesa"
+          className="h-12 rounded-xl border border-primary/40 bg-primary/10 px-4 text-base font-extrabold tabular-nums text-primary transition-colors hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-30"
+        >
+          ×2
         </button>
       </div>
       {bet > chips && <p className="text-center text-xs text-lose">Fichas insuficientes.</p>}
