@@ -3,7 +3,7 @@
 import type { PokerState } from "@/types/poker";
 import { PlayingCard, CardSlot } from "@/components/ui/PlayingCard";
 import { ChipStack } from "@/components/ui/Chip";
-import { formatChips } from "@/lib/cn";
+import { formatChips, cn } from "@/lib/cn";
 import { useElementSize } from "@/lib/useElementSize";
 import { describeCurrentHand } from "@/lib/poker/evaluator";
 import { Seat } from "./Seat";
@@ -25,13 +25,18 @@ const STREET_LABEL: Record<string, string> = {
 export function PokerTable({ state, reveal, winnerIds }: PokerTableProps) {
   const n = state.players.length;
   const [ref, size] = useElementSize<HTMLDivElement>();
+  // Ecrãs pequenos: mesa em retrato (mais alta) + lugares/cartas mais pequenos.
+  const compact = size.w > 0 && size.w < 600;
 
   // Posicao do croupier (topo-centro) — origem das cartas distribuidas.
-  const dealer = { x: size.w * 0.5, y: size.h * 0.1 };
+  const dealer = { x: size.w * 0.5, y: size.h * (compact ? 0.07 : 0.1) };
 
   const seatPct = (i: number) => {
     const angle = ((90 + (360 / n) * i) * Math.PI) / 180;
-    return { left: 50 + 44 * Math.cos(angle), top: 50 + 40 * Math.sin(angle) };
+    // No compacto, mais espalhamento vertical e menos horizontal (evita sobreposição).
+    const rx = compact ? 39 : 44;
+    const ry = compact ? 43 : 40;
+    return { left: 50 + rx * Math.cos(angle), top: 50 + ry * Math.sin(angle) };
   };
   // Topo efetivo do lugar (o humano é subido para a mão ficar visível).
   const seatTopPct = (i: number, isHuman: boolean) =>
@@ -55,7 +60,13 @@ export function PokerTable({ state, reveal, winnerIds }: PokerTableProps) {
   const communityFrom = { x: dealer.x - center.x, y: dealer.y - center.y, r: -4 };
 
   return (
-    <div ref={ref} className="animate-table-in relative mx-auto aspect-[16/10] w-full max-w-5xl">
+    <div
+      ref={ref}
+      className={cn(
+        "animate-table-in relative mx-auto w-full max-w-5xl",
+        compact ? "aspect-[5/6]" : "aspect-[16/10]",
+      )}
+    >
       {/* Feltro */}
       <div className="felt absolute inset-0 rounded-[48%] border border-primary/20" />
 
@@ -79,19 +90,19 @@ export function PokerTable({ state, reveal, winnerIds }: PokerTableProps) {
           </div>
         )}
 
-        <div className="flex gap-1.5">
+        <div className={cn("flex", compact ? "gap-1" : "gap-1.5")}>
           {Array.from({ length: 5 }).map((_, i) => {
             const card = state.community[i];
             return card ? (
               <PlayingCard
                 key={i}
                 card={card}
-                size="md"
+                size={compact ? "sm" : "md"}
                 dealFrom={communityFrom}
                 dealDelay={i * 90}
               />
             ) : (
-              <CardSlot key={i} size="md" />
+              <CardSlot key={i} size={compact ? "sm" : "md"} />
             );
           })}
         </div>
@@ -127,6 +138,7 @@ export function PokerTable({ state, reveal, winnerIds }: PokerTableProps) {
                 ? describeCurrentHand(p.holeCards, state.community)
                 : null
             }
+            compact={compact}
             style={seatStyle(i, p.isHuman)}
           />
         );

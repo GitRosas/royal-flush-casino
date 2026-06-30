@@ -16,6 +16,8 @@ interface SeatProps {
   dealBaseDelay?: number;
   /** Mão atual do humano ao vivo (par, dois pares, ...). */
   liveHand?: string | null;
+  /** Layout compacto (ecrãs pequenos). */
+  compact?: boolean;
   style?: React.CSSProperties;
 }
 
@@ -48,6 +50,7 @@ export function Seat({
   dealFrom,
   dealBaseDelay = 0,
   liveHand,
+  compact = false,
   style,
 }: SeatProps) {
   const folded = player.status === "folded";
@@ -55,6 +58,7 @@ export function Seat({
   const showFaces = player.isHuman || (reveal && !folded && player.holeCards.length > 0);
   const hasCards = player.holeCards.length > 0 && !busted;
   const mucking = folded && hasCards;
+  const cardSize = player.isHuman ? (compact ? "sm" : "md") : compact ? "xs" : "sm";
 
   const muckVars = dealFrom
     ? ({
@@ -66,7 +70,10 @@ export function Seat({
 
   return (
     <div
-      className="absolute flex w-28 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 sm:w-32"
+      className={cn(
+        "absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center",
+        compact ? "w-[5.5rem] gap-0.5" : "w-32 gap-1",
+      )}
       style={style}
     >
       {/* Cartas */}
@@ -80,7 +87,7 @@ export function Seat({
               key={`${handNumber}-${i}`}
               card={mucking ? undefined : showFaces ? c : undefined}
               faceDown={mucking ? true : !showFaces}
-              size={player.isHuman ? "md" : "sm"}
+              size={cardSize}
               animateDeal={!mucking}
               dealFrom={dealFrom}
               dealDelay={dealBaseDelay + i * 70}
@@ -89,8 +96,8 @@ export function Seat({
           ))
         ) : (
           <>
-            <CardSlot size={player.isHuman ? "md" : "sm"} />
-            <CardSlot size={player.isHuman ? "md" : "sm"} />
+            <CardSlot size={cardSize} />
+            <CardSlot size={cardSize} />
           </>
         )}
       </div>

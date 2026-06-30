@@ -83,7 +83,7 @@ export function NavBar() {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <button
             onClick={() => {
               updateSettings({ soundOn: !soundOn });
@@ -107,7 +107,7 @@ export function NavBar() {
             aria-label={musicOn ? "Desligar música" : "Ligar música"}
             title={musicOn ? "Música ligada" : "Música desligada"}
             className={cn(
-              "grid h-9 w-9 place-items-center rounded-lg transition-colors hover:bg-white/5",
+              "hidden h-9 w-9 place-items-center rounded-lg transition-colors hover:bg-white/5 sm:grid",
               musicOn ? "text-primary" : "text-text-muted hover:text-text",
             )}
           >
@@ -118,7 +118,7 @@ export function NavBar() {
             onClick={cycleTheme}
             aria-label="Mudar tema"
             title="Mudar tema"
-            className="grid h-9 w-9 place-items-center rounded-lg text-text-muted transition-colors hover:bg-white/5 hover:text-text"
+            className="hidden h-9 w-9 place-items-center rounded-lg text-text-muted transition-colors hover:bg-white/5 hover:text-text sm:grid"
           >
             <PaletteIcon />
           </button>
@@ -139,13 +139,15 @@ export function NavBar() {
             }}
             aria-label={hideBalance ? "Mostrar saldo" : "Ocultar saldo"}
             title={hideBalance ? "Mostrar saldo" : "Ocultar saldo"}
-            className="flex items-center gap-2 rounded-xl border border-primary/30 bg-surface/70 py-1.5 pl-2 pr-3 transition-colors hover:border-primary/60"
+            className="flex items-center gap-1.5 rounded-xl border border-primary/30 bg-surface/70 py-1.5 pl-2 pr-2.5 transition-colors hover:border-primary/60 sm:gap-2 sm:pr-3"
           >
             <Chip value={1000} size={22} showValue={false} />
-            <span className="min-w-[3.5rem] text-right font-semibold tabular-nums">
+            <span className="min-w-[2.75rem] text-right text-sm font-semibold tabular-nums sm:min-w-[3.5rem] sm:text-base">
               {!hydrated ? "—" : hideBalance ? "••••" : formatChips(chips)}
             </span>
-            <EyeIcon off={hideBalance} />
+            <span className="hidden sm:block">
+              <EyeIcon off={hideBalance} />
+            </span>
           </button>
         </div>
       </div>
